@@ -9,6 +9,10 @@
 # Generated from linux-aarch64-py311.lock and linux-aarch64-py313.lock; keep
 # them in sync (tests/deployment/test_environments.py checks this). Only the
 # Python versions those locks cover are constrained; others behave as before.
+# 32-bit ARM (armv7l) fork: numpy, onnxruntime and ai-edge-litert are excluded
+# from the constraints; requirements.txt installs numpy<2 + tflite-runtime and
+# setup/install_armv7_wakeword.sh installs openwakeword 0.5.1 --no-deps.
+#
 # Not constrained: pip, setuptools and wheel; the aec-audio-processing wheels,
 # which requirements.txt already selects; and openwakeword, which needs a
 # separate --no-deps installation on Python 3.13. The baseline supervisor
@@ -23,7 +27,7 @@ adafruit-circuitpython-requests==4.1.17 ; python_version == "3.11" or python_ver
 adafruit-circuitpython-typing==1.12.3 ; python_version == "3.11" or python_version == "3.13"
 adafruit-platformdetect==3.89.1 ; python_version == "3.11" or python_version == "3.13"
 adafruit-pureio==1.1.11 ; python_version == "3.11" or python_version == "3.13"
-ai-edge-litert==2.2.0 ; python_version == "3.11" or python_version == "3.13"
+ai-edge-litert==2.2.0 ; (python_version == "3.11" or python_version == "3.13") and platform_machine != "armv7l"
 aiohappyeyeballs==2.6.1 ; python_version == "3.11" or python_version == "3.13"
 aiohttp==3.14.3 ; python_version == "3.11" or python_version == "3.13"
 aiosignal==1.4.0 ; python_version == "3.11" or python_version == "3.13"
@@ -59,8 +63,8 @@ markupsafe==3.0.3 ; python_version == "3.11" or python_version == "3.13"
 ml-dtypes==0.6.0 ; python_version == "3.11" or python_version == "3.13"
 multidict==6.7.1 ; python_version == "3.11" or python_version == "3.13"
 narwhals==2.22.1 ; python_version == "3.11" or python_version == "3.13"
-numpy==2.4.6 ; python_version == "3.11" or python_version == "3.13"
-onnxruntime==1.30.0 ; python_version == "3.11" or python_version == "3.13"
+numpy==2.4.6 ; (python_version == "3.11" or python_version == "3.13") and platform_machine != "armv7l"
+onnxruntime==1.30.0 ; (python_version == "3.11" or python_version == "3.13") and platform_machine != "armv7l"
 openai==3.16.2 ; python_version == "3.11" or python_version == "3.13"
 openpyxl==3.1.5 ; python_version == "3.11" or python_version == "3.13"
 packaging==26.3 ; python_version == "3.11" or python_version == "3.13"

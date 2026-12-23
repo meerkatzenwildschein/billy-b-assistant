@@ -55,12 +55,14 @@ class OpenWakeWordBackend(WakeWordBackend):
         openwakeword_threshold: float,
         openwakeword_melspec_model_path: str = "",
         openwakeword_embedding_model_path: str = "",
+        openwakeword_ncpu: int = 1,
         **_,
     ):
         self.root_dir = root_dir
         self.model_path_raw = openwakeword_model_path.strip()
         self.melspec_model_path_raw = openwakeword_melspec_model_path.strip()
         self.embedding_model_path_raw = openwakeword_embedding_model_path.strip()
+        self.ncpu = max(1, int(openwakeword_ncpu))
         raw_threshold = float(openwakeword_threshold)
         self.threshold = max(0.0, min(1.0, raw_threshold))
         if self.threshold != raw_threshold:
@@ -139,7 +141,7 @@ class OpenWakeWordBackend(WakeWordBackend):
     def initialize(self) -> bool:
         if not self.model_path_raw:
             logger.warning(
-                "WAKE_WORD_OPENWAKEWORD_MODEL_PATH is empty; set it to your .onnx model.",
+                "WAKE_WORD_OPENWAKEWORD_MODEL_PATH is empty; set it to your .onnx or .tflite model.",
                 "⚠️",
             )
             return False
@@ -148,9 +150,10 @@ class OpenWakeWordBackend(WakeWordBackend):
         if not model_path.exists():
             logger.warning(f"openWakeWord model file does not exist: {model_path}", "⚠️")
             return False
-        if model_path.suffix.lower() != ".onnx":
+        suffix = model_path.suffix.lower()
+        if suffix not in {".onnx", ".tflite"}:
             logger.warning(
-                f"openWakeWord requires an .onnx model file, got: {model_path.name}",
+                f"openWakeWord requires an .onnx or .tflite model file, got: {model_path.name}",
                 "⚠️",
             )
             return False
@@ -190,23 +193,26 @@ class OpenWakeWordBackend(WakeWordBackend):
             package_defaults=onnx_defaults,
         )
 
+        inference_framework = "tflite" if suffix == ".tflite" else "onnx"
         model_kwargs = {
             "wakeword_models": [str(model_path)],
-            "inference_framework": "onnx",
+            "inference_framework": inference_framework,
+            "ncpu": self.ncpu,
         }
 
-        if all(onnx_support):
+        if inference_framework == "tflite":
+            if all(tflite_support):
+                model_kwargs["melspec_model_path"] = str(tflite_support[0])
+                model_kwargs["embedding_model_path"] = str(tflite_support[1])
+                logger.info(
+                    "Using local/package TFLite support models for openWakeWord preprocessing.",
+                    "🧠",
+                )
+        elif all(onnx_support):
             model_kwargs["melspec_model_path"] = str(onnx_support[0])
             model_kwargs["embedding_model_path"] = str(onnx_support[1])
             logger.info(
                 "Using local/package ONNX support models for openWakeWord preprocessing.",
-                "🧠",
-            )
-        elif all(tflite_support):
-            model_kwargs["melspec_model_path"] = str(tflite_support[0])
-            model_kwargs["embedding_model_path"] = str(tflite_support[1])
-            logger.info(
-                "Using local/package TFLite support models for openWakeWord preprocessing.",
                 "🧠",
             )
 
@@ -226,8 +232,9 @@ class OpenWakeWordBackend(WakeWordBackend):
                 )
             ):
                 logger.warning(
-                    "openWakeWord support models are missing. Add `melspectrogram.onnx` and "
-                    "`embedding_model.onnx` to `wakewords/openwakeword/` or `wakewords/`.",
+                    "openWakeWord support models are missing. Add `melspectrogram.tflite` and "
+                    "`embedding_model.tflite` (or the `.onnx` pair) to `wakewords/openwakeword/` "
+                    "or `wakewords/`.",
                     "⚠️",
                 )
             logger.warning(f"Failed to initialize openWakeWord: {e}", "⚠️")

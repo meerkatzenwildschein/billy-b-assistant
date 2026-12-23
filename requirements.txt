@@ -3,7 +3,9 @@
 -c dependencies/legacy-constraints.txt
 sounddevice
 websockets
-numpy
+# tflite-runtime 2.14.0 (the armv7l TFLite backend) is built against NumPy 1.x.
+numpy<2 ; platform_machine == "armv7l"
+numpy ; platform_machine != "armv7l"
 scipy
 gpiozero
 python-dotenv
@@ -20,8 +22,12 @@ adafruit-blinka
 adafruit-circuitpython-neopixel-spi
 packaging
 pvporcupine
-openwakeword
-onnxruntime
+# 32-bit Raspberry Pi OS (armv7l) uses openWakeWord on TFLite: onnxruntime has no
+# armv7l wheels, and openwakeword 0.5.1 declares onnxruntime unconditionally.
+# On armv7l install the wake-word packages with setup/install_armv7_wakeword.sh.
+openwakeword==0.5.1 ; platform_machine != "armv7l"
+onnxruntime ; platform_machine != "armv7l"
+tflite-runtime==2.14.0 ; platform_machine == "armv7l" and python_version == "3.11"
 pypdf
 openpyxl
 Pillow

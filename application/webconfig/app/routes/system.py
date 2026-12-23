@@ -114,6 +114,7 @@ CONFIG_KEYS = [
     "WAKE_WORD_PORCUPINE_SENSITIVITY",
     "WAKE_WORD_OPENWAKEWORD_MODEL_PATH",
     "WAKE_WORD_OPENWAKEWORD_THRESHOLD",
+    "WAKE_WORD_OPENWAKEWORD_NCPU",
     "STATUS_LED_ENABLED",
     "STATUS_LED_BRIGHTNESS",
     "WIFI_COUNTRY",
@@ -2147,8 +2148,8 @@ def upload_wakeword_file():
         return jsonify({"error": "Invalid filename"}), 400
 
     suffix = Path(filename).suffix.lower()
-    if suffix not in {".ppn", ".onnx"}:
-        return jsonify({"error": "Only .ppn and .onnx files are supported"}), 400
+    if suffix not in {".ppn", ".onnx", ".tflite"}:
+        return jsonify({"error": "Only .ppn, .onnx and .tflite files are supported"}), 400
 
     target_rel_dir = WAKEWORD_REL_ROOT
     target_dir = Path(PROJECT_ROOT) / target_rel_dir
@@ -2193,7 +2194,7 @@ def upload_wakeword_file():
 def list_wakeword_keywords():
     return jsonify({
         "keywords": _list_available_wakeword_files(".ppn"),
-        "models": _list_available_wakeword_files(".onnx"),
+        "models": _list_available_wakeword_files(".onnx", ".tflite"),
     })
 
 

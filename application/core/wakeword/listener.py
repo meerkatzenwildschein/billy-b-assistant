@@ -33,6 +33,7 @@ class LocalWakeWordListener:
         openwakeword_threshold: float = 0.5,
         openwakeword_melspec_model_path: str = "",
         openwakeword_embedding_model_path: str = "",
+        openwakeword_ncpu: int = 1,
     ):
         self.backend = backend.strip().lower()
         self.callback = callback
@@ -50,6 +51,7 @@ class LocalWakeWordListener:
         self.openwakeword_embedding_model_path = (
             openwakeword_embedding_model_path.strip()
         )
+        self.openwakeword_ncpu = max(1, int(openwakeword_ncpu))
 
         self._thread = None
         self._stop_event = threading.Event()
@@ -103,6 +105,7 @@ class LocalWakeWordListener:
                 openwakeword_threshold=self.openwakeword_threshold,
                 openwakeword_melspec_model_path=self.openwakeword_melspec_model_path,
                 openwakeword_embedding_model_path=self.openwakeword_embedding_model_path,
+                openwakeword_ncpu=self.openwakeword_ncpu,
             )
         except ValueError:
             logger.warning(

@@ -926,18 +926,19 @@
                 <div class="wakeword-provider-only" data-wakeword-provider="openwakeword">
                     <label for="WAKE_WORD_OPENWAKEWORD_MODEL_PATH"
                            class="flex justify-between items-center text-sm text-zinc-300 relative">
-                        openWakeWord model (.onnx)
+                        openWakeWord model (.onnx / .tflite)
                         <span class="material-icons align-middle hover:text-cyan-400 cursor-pointer ml-1"
                               onclick="toggleTooltip(this)">help_outline</span>
                     </label>
                     <div class="relative">
                         <div data-tooltip>
-                            Choose which openWakeWord ONNX model {{ device_name|default('Billy') }} should listen for.<br>
+                            Choose which openWakeWord ONNX or TFLite model {{ device_name|default('Billy') }} should listen for.<br>
+                            The framework is chosen automatically from the file extension.<br>
                             {{ device_name|default('Billy') }} resolves filenames from <b>wakewords/</b> automatically.<br>
                             Your bundled model can be selected here directly.
                         </div>
                     </div>
-                    {% set current_openwakeword_model_path = config.get('WAKE_WORD_OPENWAKEWORD_MODEL_PATH', 'hey_billy.onnx') %}
+                    {% set current_openwakeword_model_path = config.get('WAKE_WORD_OPENWAKEWORD_MODEL_PATH', 'hey-billy.tflite') %}
                     <select id="WAKE_WORD_OPENWAKEWORD_MODEL_PATH" name="WAKE_WORD_OPENWAKEWORD_MODEL_PATH"
                             data-current="{{ current_openwakeword_model_path }}"
                             class="field mt-1">
@@ -966,9 +967,9 @@
             </div>
 
             <div class="card-divider">
-                <label for="wakeword-keyword-file" class="block text-sm text-zinc-300 mb-1">Wake-word file upload (.ppn or .onnx)</label>
+                <label for="wakeword-keyword-file" class="block text-sm text-zinc-300 mb-1">Wake-word file upload (.ppn, .onnx or .tflite)</label>
                 <div class="flex flex-wrap gap-2 items-center">
-                    <input type="file" id="wakeword-keyword-file" accept=".ppn,.onnx"
+                    <input type="file" id="wakeword-keyword-file" accept=".ppn,.onnx,.tflite"
                            class="w-full min-w-0 max-w-full text-sm text-zinc-300">
                     <button type="button" id="wakeword-upload-keyword-btn"
                             class="secondary-action secondary-action--hover--cyan">
@@ -977,7 +978,7 @@
                     </button>
                 </div>
                 <div id="wakeword-keyword-status" class="text-xs text-zinc-400 mt-2">
-                    Upload either a Porcupine <code>.ppn</code> keyword or an openWakeWord <code>.onnx</code> model. Files are stored in <code>./wakewords</code>.
+                    Upload either a Porcupine <code>.ppn</code> keyword or an openWakeWord <code>.onnx</code>/<code>.tflite</code> model. Files are stored in <code>./wakewords</code>.
                 </div>
             </div>
         </div>

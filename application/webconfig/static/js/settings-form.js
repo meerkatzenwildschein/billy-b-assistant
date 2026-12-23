@@ -1286,14 +1286,14 @@ const SettingsForm = (() => {
         uploadBtn.addEventListener("click", async () => {
             const file = fileInput.files && fileInput.files[0];
             if (!file) {
-                showNotification("Select a .ppn or .onnx file first", "warning", 3000);
+                showNotification("Select a .ppn, .onnx or .tflite file first", "warning", 3000);
                 return;
             }
             const lowerName = file.name.toLowerCase();
             const isPorcupine = lowerName.endsWith(".ppn");
-            const isOpenWakeWord = lowerName.endsWith(".onnx");
+            const isOpenWakeWord = lowerName.endsWith(".onnx") || lowerName.endsWith(".tflite");
             if (!isPorcupine && !isOpenWakeWord) {
-                showNotification("Only .ppn and .onnx files are supported", "warning", 3000);
+                showNotification("Only .ppn, .onnx and .tflite files are supported", "warning", 3000);
                 return;
             }
 

@@ -1,6 +1,7 @@
 """Repair the first upgrade from pre-workaround installers, without core imports."""
 
 import importlib.metadata
+import platform
 import subprocess
 import sys
 import tempfile
@@ -23,6 +24,11 @@ def ensure_openwakeword(root):
     --no-deps avoids upstream's unavailable Python 3.13 TFLite requirement.
     Recovery and the normal web interface remain independent of this repair.
     """
+    if platform.machine() == 'armv7l':
+        # 32-bit ARM fork: openWakeWord 0.5.1 + tflite-runtime is intentional;
+        # the managed 0.6.0 lock and its onnxruntime/ai-edge-litert dependencies
+        # do not exist for armv7l.
+        return
     root = Path(root)
     pending = root / 'state/software/legacy-openwakeword-pending'
     with transaction(root / 'state/software/legacy-dependencies'):

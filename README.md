@@ -281,6 +281,16 @@ Install required Python dependencies into the virtual environment:
 pip3 install -r ./requirements.txt
 ```
 
+On **32-bit Raspberry Pi OS** (`armv7l`, Python 3.11) `requirements.txt` installs
+`tflite-runtime` and `numpy<2` instead of `onnxruntime`/`openwakeword`/`ai-edge-litert`;
+install openWakeWord afterwards with:
+
+```bash
+bash setup/install_armv7_wakeword.sh ./venv/bin/python
+```
+
+See [docs/armv7-openwakeword.md](docs/armv7-openwakeword.md) for details.
+
 ### Optional: openWakeWord on Python 3.13
 
 On newer Raspberry Pi OS releases, `python3` may be Python `3.13`. Python 3.13
@@ -479,8 +489,9 @@ WAKE_WORD_COOLDOWN_SECONDS=4.0
 PORCUPINE_ACCESS_KEY=
 WAKE_WORD_PORCUPINE_KEYWORD_PATH=hey-billy.ppn
 WAKE_WORD_PORCUPINE_SENSITIVITY=0.20
-WAKE_WORD_OPENWAKEWORD_MODEL_PATH=hey_billy.onnx
+WAKE_WORD_OPENWAKEWORD_MODEL_PATH=hey-billy.tflite
 WAKE_WORD_OPENWAKEWORD_THRESHOLD=0.50
+WAKE_WORD_OPENWAKEWORD_NCPU=4
 
 DEBUG_MODE=true
 DEBUG_MODE_INCLUDE_DELTA=false
@@ -514,8 +525,9 @@ ALLOW_UPDATE_PERSONALITY_INI=true
 **PORCUPINE_ACCESS_KEY**: Your Porcupine AccessKey (required when `WAKE_WORD_BACKEND=porcupine`)  
 **WAKE_WORD_PORCUPINE_KEYWORD_PATH**: Porcupine keyword filename (for example `hey-billy.ppn`). Billy resolves it from `wakewords/`.  
 **WAKE_WORD_PORCUPINE_SENSITIVITY**: Porcupine sensitivity from `0.0` to `1.0` (higher is more sensitive). Default is `0.20` to reduce near-match false triggers.  
-**WAKE_WORD_OPENWAKEWORD_MODEL_PATH**: openWakeWord ONNX model filename (for example `hey_billy.onnx`). Billy resolves it from `wakewords/`.  
+**WAKE_WORD_OPENWAKEWORD_MODEL_PATH**: openWakeWord model filename (`.onnx` or `.tflite`, for example `hey-billy.tflite`). The inference framework follows the extension. Billy resolves it from `wakewords/`.  
 **WAKE_WORD_OPENWAKEWORD_THRESHOLD**: openWakeWord score threshold from `0.0` to `1.0`. Default is `0.50`.  
+**WAKE_WORD_OPENWAKEWORD_NCPU**: Number of CPU threads for openWakeWord preprocessing (default `min(4, CPU count)`, allowed 1–16).  
 **DEBUG_MODE**: Print debug information such as OpenAI responses to the output stream  
 **DEBUG_MODE_INCLUDE_DELTA**: Also print voice and speech delta data, which can get very noisy  
 **ALLOW_UPDATE_PERSONALITY_INI**: If true, personality updates asked for by the user will be written and committed to the personality file. If false, changes to personality parameters will only affect the current running process (`true` is default)
@@ -559,22 +571,22 @@ Notes:
 
 Billy also supports fully local wake-word detection using `openWakeWord`.
 
-1. Install the updated requirements so `openwakeword` and `onnxruntime` are available.
+1. Install the requirements so `openwakeword` and its runtime are available. On 64-bit platforms this is `onnxruntime`; on 32-bit Raspberry Pi OS (`armv7l`) run `bash setup/install_armv7_wakeword.sh ./venv/bin/python` to use `tflite-runtime` (see [docs/armv7-openwakeword.md](docs/armv7-openwakeword.md)).
    - If `pip show openwakeword` reports `0.4.x`, run the manual install workaround from **G. Python Setup** first so Billy uses `openwakeword 0.6.0`.
-2. Place your `.onnx` wake-word model in `wakewords/`.
+2. Place your wake-word model (`.onnx` or `.tflite`) in `wakewords/`.
 3. In the Web UI, open **Wake-word Settings** and:
    - Enable wake-word
    - Select the `openWakeWord` backend
-   - Choose the ONNX model from the dropdown
+   - Choose the model from the dropdown
    - Adjust the threshold if needed
    - Save settings
 4. Restart Billy (or restart service) and test the model.
 
 Notes:
-- `WAKE_WORD_OPENWAKEWORD_MODEL_PATH` stores only the filename (for example `hey_billy.onnx`).
+- `WAKE_WORD_OPENWAKEWORD_MODEL_PATH` stores only the filename (for example `hey-billy.tflite` or `hey-billy.onnx`).
 - Billy resolves that filename automatically from `wakewords/`.
-- The bundled `wakewords/hey_billy.onnx` model can be selected directly.
-- If you are using local ONNX preprocessing support models, place `melspectrogram.onnx` and `embedding_model.onnx` in `wakewords/openwakeword/`.
+- The bundled `wakewords/hey-billy.tflite` model (default in this fork) and `wakewords/hey-billy.onnx` can be selected directly.
+- Support models are resolved from `wakewords/openwakeword/` (`melspectrogram.tflite`/`embedding_model.tflite` or the `.onnx` pair).
 
 ### Example `persona.ini` File
 

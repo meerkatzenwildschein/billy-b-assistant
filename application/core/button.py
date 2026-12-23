@@ -1068,6 +1068,7 @@ def start_loop(*, on_ready=None):
                 openwakeword_threshold=config.WAKE_WORD_OPENWAKEWORD_THRESHOLD,
                 openwakeword_melspec_model_path=config.WAKE_WORD_OPENWAKEWORD_MELSPEC_MODEL_PATH,
                 openwakeword_embedding_model_path=config.WAKE_WORD_OPENWAKEWORD_EMBEDDING_MODEL_PATH,
+                openwakeword_ncpu=config.WAKE_WORD_OPENWAKEWORD_NCPU,
             )
             wakeword_listener.start()
         except Exception as e:
