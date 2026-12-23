@@ -32,6 +32,23 @@ from ..core_imports import core_config
 from ..state import PERSONA_PATH, PROJECT_ROOT, WAKE_UP_DIR
 
 
+def calculate_input_rms(indata) -> float:
+    """Calculate RMS in int16-equivalent units (local copy).
+
+    Importing core.audio would import core.movements, which claims the motor
+    GPIO pins at import time. Keep this helper side-effect free and in sync
+    with core.audio.
+    """
+    samples = indata[:, 0] if getattr(indata, "ndim", 1) > 1 else indata
+    samples_f32 = samples.astype(np.float32, copy=False)
+    rms = float(np.sqrt(np.mean(np.square(samples_f32))))
+    if np.issubdtype(samples.dtype, np.floating):
+        max_abs = float(np.max(np.abs(samples_f32))) if samples_f32.size else 0.0
+        if max_abs <= 1.5:
+            rms *= 32768.0
+    return rms
+
+
 bp = Blueprint("audio", __name__)
 
 
@@ -775,13 +792,6 @@ def audio_callback(indata, frames, time_info, status):
     if not mic_check_running:
         raise sd.CallbackStop()
     frame_bytes = indata.copy().tobytes()
-    # Imported here, not at module scope: core.audio pulls in core.movements,
-    # which claims the motor GPIO pins the moment it is imported. At module
-    # scope that happens when billy-webconfig starts, so the web interface
-    # would hold Billy's motor pins for the life of the service and Billy
-    # himself could never claim them.
-    from core.audio import calculate_input_rms
-
     rms = calculate_input_rms(indata)
     rms_queue.put(rms)
     if mic_check_record_queue is not None:
