@@ -62,7 +62,7 @@ BOOLEANS = set([
 ])
 ENUMS = {
     'UPDATE_CHANNEL': {'stable', 'rc', 'beta'},
-    'REALTIME_AI_PROVIDER': {'openai', 'xai', 'gpt-live', 'home-assistant'},
+    'REALTIME_AI_PROVIDER': {'openai', 'xai', 'openrouter', 'gpt-live', 'home-assistant'},
     'BILLY_MODEL': {'modern', 'classic'},
     'BILLY_PINS': {'new', 'legacy'},
     'MOTORS_ENABLED': {'auto', 'true', 'false'},
@@ -81,7 +81,7 @@ ENVIRONMENT_KEYS = (
     | set(FLOATS)
     | BOOLEANS
     | set(ENUMS)
-    | {'OPENAI_API_KEY', 'XAI_API_KEY', 'MIC_PREFERENCE', 'SPEAKER_PREFERENCE'}
+    | {'OPENAI_API_KEY', 'XAI_API_KEY', 'OPENROUTER_API_KEY', 'MIC_PREFERENCE', 'SPEAKER_PREFERENCE'}
 )
 
 

@@ -584,10 +584,10 @@ class BillySession:
         self._next_response_is_tool_continuation = False
         self.state.on_response_created()
         self.mic_manager.reset_barge_in_evidence()
-        # Clear buffered audio only for OpenAI. This was added to prevent echo
-        # there, but xAI has different realtime behavior and should not get this
-        # extra client event.
-        if self.realtime_ai_provider.get_provider_name() == "openai":
+        # Clear buffered audio only for OpenAI-style realtime providers. This was
+        # added to prevent echo there, but xAI has different realtime behavior
+        # and should not get this extra client event.
+        if self.realtime_ai_provider.get_provider_name() in {"openai", "openrouter"}:
             asyncio.create_task(self._clear_input_audio_buffer())
 
     async def _clear_input_audio_buffer(self):
@@ -1505,7 +1505,9 @@ class BillySession:
         )
         provider_name = self.realtime_ai_provider.get_provider_name()
         self._server_barge_in_enabled = aec_active
-        self._client_managed_vad = aec_active and provider_name == "openai"
+        self._client_managed_vad = (
+            aec_active and provider_name in {"openai", "openrouter"}
+        )
         self._server_barge_in_in_progress = False
         self._server_barge_in_response_id = None
         self._barge_in_confirmation_scheduled = False
@@ -2276,9 +2278,10 @@ class BillySession:
         self._set_listening_state()
         self.last_activity[0] = time.time()
 
-        # WebSocket clients own playback, so tell OpenAI exactly how much of the
-        # item was heard. This removes the unheard tail from conversation context.
-        if provider_name == "openai":
+        # WebSocket clients own playback, so tell OpenAI-style providers exactly
+        # how much of the item was heard. This removes the unheard tail from
+        # conversation context.
+        if provider_name in {"openai", "openrouter"}:
             for interruption_point in interruption_points:
                 try:
                     await self._ws_send_json({
@@ -2297,7 +2300,7 @@ class BillySession:
         # so echo-only speech events cannot cancel playback. Confirmed speech and
         # providers without that option are cancelled explicitly here.
         if (
-            provider_name != "openai" or self._client_managed_vad
+            provider_name not in {"openai", "openrouter"} or self._client_managed_vad
         ) and self.state.response_active:
             with contextlib.suppress(Exception):
                 await self._ws_send_json({"type": "response.cancel"})
@@ -2370,7 +2373,7 @@ class BillySession:
             self._interrupted_response_ids.append(interrupted_response_id)
         self.state._skip_post_response_once = True
         await self.mic_manager.reset_uplink()
-        if provider_name == "openai" and self._client_managed_vad:
+        if provider_name in {"openai", "openrouter"} and self._client_managed_vad:
             with contextlib.suppress(Exception):
                 await self._ws_send_json({"type": "input_audio_buffer.clear"})
                 logger.info(
@@ -2382,7 +2385,7 @@ class BillySession:
         if provider_response_active:
             with contextlib.suppress(Exception):
                 await self._ws_send_json({"type": "response.cancel"})
-        if provider_name == "openai":
+        if provider_name in {"openai", "openrouter"}:
             for interruption_point in interruption_points:
                 try:
                     await self._ws_send_json({

@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- **OpenRouter Realtime Provider**: **OpenRouter** can now be selected as a voice provider alongside OpenAI Realtime, GPT-Live and xAI. It uses OpenRouter's OpenAI Realtime-compatible WebSocket endpoint with `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` (default `openai/gpt-realtime-2.1-mini`; `openai/gpt-realtime-2.1` is also offered). The Web UI includes the provider option, API key field and model selector; voices, tools, barge-in and wake-up clips follow the OpenAI Realtime path. OpenRouter's Realtime API is currently in alpha and requires a key with Realtime access in the Global data region.
+
+---
+
 ## [2.9.2] — 19-12-2026
 
 ### Added

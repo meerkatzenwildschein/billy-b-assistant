@@ -82,7 +82,7 @@ EXPECTED_REALTIME = {
 @pytest.fixture
 def providers(isolated, monkeypatch):
     modules = {}
-    for name in ('live', 'openai', 'xai'):
+    for name in ('live', 'openai', 'xai', 'openrouter'):
         module = importlib.import_module(f'isolated_core.providers.{name}_provider')
         monkeypatch.setitem(sys.modules, f'core.providers.{name}_provider', module)
         modules[name] = module
@@ -90,6 +90,7 @@ def providers(isolated, monkeypatch):
         live=modules['live'].LiveProvider('test'),
         realtime=modules['openai'].OpenAIProvider('test'),
         xai=modules['xai'].XAIProvider('test'),
+        openrouter=modules['openrouter'].OpenRouterProvider('test'),
         live_module=modules['live'],
     )
 
@@ -101,6 +102,10 @@ def test_complete_catalogs_and_defaults(providers):
     assert live[0] == providers.live.default_voice == 'marin'
     assert set(providers.realtime.get_supported_voices()) == EXPECTED_REALTIME
     assert providers.realtime.default_voice == 'ballad'
+    # OpenRouter's OpenAI Realtime models use the same voice catalog.
+    assert set(providers.openrouter.get_supported_voices()) == EXPECTED_REALTIME
+    assert providers.openrouter.default_voice == 'ballad'
+    assert providers.openrouter.get_provider_name() == 'openrouter'
 
 
 @pytest.mark.parametrize('voice', sorted(EXPECTED_LIVE))
@@ -186,7 +191,7 @@ def test_announcements_preserve_every_live_voice(providers, monkeypatch, voice):
 
 
 @pytest.mark.parametrize('registered', [True, False])
-@pytest.mark.parametrize('provider', ['gpt-live', 'openai', 'xai'])
+@pytest.mark.parametrize('provider', ['gpt-live', 'openai', 'xai', 'openrouter'])
 def test_initial_page_and_config_agree_even_before_provider_restart(
     providers, monkeypatch, provider, registered
 ):
@@ -194,6 +199,7 @@ def test_initial_page_and_config_agree_even_before_provider_restart(
         'gpt-live': providers.live,
         'openai': providers.realtime,
         'xai': providers.xai,
+        'openrouter': providers.openrouter,
     }[provider]
     registry = Mock()
     registry.get_provider.side_effect = lambda name: (

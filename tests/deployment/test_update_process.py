@@ -202,7 +202,9 @@ def test_release_owns_settings_and_incompatible_rollback_preserves_working_relea
     schema = root / 'billy_runtime/configuration_schema.py'
     # The fixed root application does not know a later release's new provider.
     schema.write_text(
-        schema.read_text().replace("'openai', 'xai', 'gpt-live'", "'openai', 'xai'")
+        schema.read_text().replace(
+            "'openai', 'xai', 'openrouter', 'gpt-live'", "'openai', 'xai', 'openrouter'"
+        )
     )
     original = (root / '.env').read_text()
     newer = original.replace(

@@ -158,6 +158,7 @@
                                 ('openai', 'OpenAI Realtime', 'Listens, responds and uses tools with one OpenAI voice model. Requires an OpenAI API key.', 'https://developers.openai.com/api/docs/guides/realtime'),
                                 ('gpt-live', 'OpenAI GPT-Live', 'A voice model handles the conversation while a separate model handles requests and tools. Uses your OpenAI API key.', 'https://developers.openai.com/api/docs/guides/live'),
                                 ('xai', 'xAI (Grok)', 'Voice conversations powered by Grok. Requires an xAI API key.', 'https://docs.x.ai/developers/model-capabilities/audio/speech-to-speech'),
+                                ('openrouter', 'OpenRouter', 'Voice conversations through OpenRouter\'s Realtime API (OpenAI Realtime-compatible). Requires an OpenRouter API key with Realtime access.', 'https://openrouter.ai/docs/guides/overview/multimodal/realtime'),
                                 ('home-assistant', 'Home Assistant Assist', (device_name|default('Billy')) ~ ' becomes the speaker and microphone for Home Assistant\'s own voice assistant, with no ' ~ (device_name|default('Billy')) ~ ' AI in between. Home Assistant hears you, answers and speaks, and can do so fully locally. Personas, profiles, memories and the library are not used. No AI provider key is needed, but a Home Assistant token is (Home Assistant settings).', 'https://www.home-assistant.io/voice_control/')
                             ] %}
                             <div data-api-provider="{{ provider }}"{% if config.get('REALTIME_AI_PROVIDER', 'openai') != provider %} hidden{% endif %}>
@@ -182,6 +183,9 @@
                     <option value="xai" {% if config.get('REALTIME_AI_PROVIDER') == 'xai' %}selected{% endif %}>
                         xAI
                     </option>
+                    <option value="openrouter" {% if config.get('REALTIME_AI_PROVIDER') == 'openrouter' %}selected{% endif %}>
+                        OpenRouter
+                    </option>
                     {#- Needs the Home Assistant token (Home Assistant settings);
                         settings-form.js keeps this in step with the token field. -#}
                     {% set ha_selected = config.get('REALTIME_AI_PROVIDER') == 'home-assistant' %}
@@ -190,7 +194,7 @@
                 </select>
             </div>
 
-            {% set openai_key_hidden = config.get('REALTIME_AI_PROVIDER', 'openai') in ('xai', 'home-assistant') %}
+            {% set openai_key_hidden = config.get('REALTIME_AI_PROVIDER', 'openai') in ('xai', 'openrouter', 'home-assistant') %}
             <div class="relative api-provider-only {% if openai_key_hidden %}hidden{% endif %}"
                  data-api-provider="openai gpt-live"
                  {% if openai_key_hidden %}hidden style="display:none"{% endif %}>
@@ -226,6 +230,41 @@
                             class="input-reveal-button absolute inset-y-0 right-0 text-zinc-400 hover:text-white"
                     >
                         <span class="material-icons" id="OPENAI_API_KEY_icon">visibility</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="relative api-provider-only {% if config.get('REALTIME_AI_PROVIDER', 'openai') != 'openrouter' %}hidden{% endif %}"
+                 data-api-provider="openrouter"
+                 {% if config.get('REALTIME_AI_PROVIDER', 'openai') != 'openrouter' %}hidden{% endif %}
+                 {% if config.get('REALTIME_AI_PROVIDER', 'openai') != 'openrouter' %}style="display:none"{% endif %}>
+                <label for="OPENROUTER_API_KEY"
+                       class="flex justify-between items-center text-sm text-zinc-300 relative">
+                    OpenRouter API Key
+                    <span class="material-icons align-middle hover:text-cyan-400 cursor-pointer ml-1"
+                          onclick="toggleTooltip(this)">
+                        help_outline
+                    </span>
+                </label>
+                <div class="relative">
+                    <div data-tooltip>
+                        Enter your OpenRouter API key for Realtime access when using the OpenRouter provider.
+                        Realtime is in alpha and needs a server-side key with Realtime access in the Global data region.
+                    </div>
+                    <input
+                            type="password"
+                            class="field mt-1 pr-10"
+                            id="OPENROUTER_API_KEY"
+                            name="OPENROUTER_API_KEY"
+                            value="{{ config.get('OPENROUTER_API_KEY', '') }}"
+                            placeholder="sk-or-v1-..."
+                    >
+                    <button
+                            type="button"
+                            onclick="toggleInputVisibility('OPENROUTER_API_KEY', this)"
+                            class="input-reveal-button absolute inset-y-0 right-0 text-zinc-400 hover:text-white"
+                    >
+                        <span class="material-icons" id="OPENROUTER_API_KEY_icon">visibility</span>
                     </button>
                 </div>
             </div>
@@ -307,6 +346,44 @@
                                 {% if config.get('XAI_MODEL') == 'grok-voice-fast-1.0' %}selected{% endif %}>
                             grok-voice-fast-1.0
                         </option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="block api-provider-only {% if config.get('REALTIME_AI_PROVIDER', 'openai') != 'openrouter' %}hidden{% endif %}"
+                 data-api-provider="openrouter"
+                 {% if config.get('REALTIME_AI_PROVIDER', 'openai') != 'openrouter' %}hidden{% endif %}
+                 {% if config.get('REALTIME_AI_PROVIDER', 'openai') != 'openrouter' %}style="display:none"{% endif %}>
+                <label for="OPENROUTER_MODEL" class="flex justify-between items-center text-sm text-zinc-300 relative">
+                    OpenRouter Realtime API Model
+                    <span class="material-icons align-middle hover:text-cyan-400 cursor-pointer ml-1"
+                          onclick="toggleTooltip(this)">
+                        help_outline
+                    </span>
+                </label>
+                <div class="relative">
+                    <div data-tooltip>
+                        Select the OpenRouter Realtime model {{ device_name|default('Billy') }} should use for conversations.
+                        OpenRouter model IDs carry a vendor prefix.<br><br>
+                        <strong>openai/gpt-realtime-2.1-mini</strong> lower-cost OpenAI Realtime model (default).<br>
+                        <strong>openai/gpt-realtime-2.1</strong> flagship OpenAI Realtime model.<br><br>
+                        Realtime is currently in alpha on OpenRouter. Its model catalog can change without notice.
+                    </div>
+
+                    <select id="OPENROUTER_MODEL" name="OPENROUTER_MODEL"
+                            class="field mt-1">
+                        {% set openrouter_model = config.get('OPENROUTER_MODEL') or 'openai/gpt-realtime-2.1-mini' %}
+                        <option value="openai/gpt-realtime-2.1-mini"
+                                {% if openrouter_model == 'openai/gpt-realtime-2.1-mini' %}selected{% endif %}>
+                            openai/gpt-realtime-2.1-mini (lower-cost, default)
+                        </option>
+                        <option value="openai/gpt-realtime-2.1"
+                                {% if openrouter_model == 'openai/gpt-realtime-2.1' %}selected{% endif %}>
+                            openai/gpt-realtime-2.1 (flagship)
+                        </option>
+                        {% if openrouter_model not in ['openai/gpt-realtime-2.1-mini', 'openai/gpt-realtime-2.1'] %}
+                        <option value="{{ openrouter_model }}" selected>{{ openrouter_model }}</option>
+                        {% endif %}
                     </select>
                 </div>
             </div>
@@ -584,8 +661,8 @@
                 interrupt an answer.
             </p>
             <div class="api-settings-grid">
-                <div class="api-provider-only" data-api-provider="openai xai"
-                     {% if config.get('REALTIME_AI_PROVIDER', 'openai') not in ('openai', 'xai') %}hidden style="display:none"{% endif %}>
+                <div class="api-provider-only" data-api-provider="openai xai openrouter"
+                     {% if config.get('REALTIME_AI_PROVIDER', 'openai') not in ('openai', 'xai', 'openrouter') %}hidden style="display:none"{% endif %}>
                     <label for="FOLLOW_UP_RETRY_LIMIT"
                            class="flex justify-between items-center text-sm text-zinc-300 relative">
                         Follow-up Retry Limit
@@ -612,8 +689,8 @@
                     </div>
                 </div>
 
-                <div class="api-provider-only" data-api-provider="openai xai"
-                     {% if config.get('REALTIME_AI_PROVIDER', 'openai') not in ('openai', 'xai') %}hidden style="display:none"{% endif %}>
+                <div class="api-provider-only" data-api-provider="openai xai openrouter"
+                     {% if config.get('REALTIME_AI_PROVIDER', 'openai') not in ('openai', 'xai', 'openrouter') %}hidden style="display:none"{% endif %}>
                     <label for="AEC_BARGE_IN_SNR_DB-bar"
                            class="flex justify-between items-center text-sm text-zinc-300 relative">
                         Interruption sensitivity
@@ -668,7 +745,7 @@
                     </div>
                 </div>
 
-                <div class="api-toggle-setting api-provider-only" data-api-provider="openai xai gpt-live"
+                <div class="api-toggle-setting api-provider-only" data-api-provider="openai xai openrouter gpt-live"
                      {% if config.get('REALTIME_AI_PROVIDER') == 'home-assistant' %}hidden style="display:none"{% endif %}>
                     <label for="AEC_ENABLED"
                            class="flex justify-between items-center text-sm text-zinc-300 relative">
@@ -680,7 +757,7 @@
                         <div data-tooltip>
                             Lets you speak while {{ device_name|default('Billy') }} is talking. Echo cancellation reduces
                             {{ device_name|default('Billy') }}'s own voice in the microphone; compatible audio support is required.
-                            <span data-api-provider="openai xai" {% if config.get('REALTIME_AI_PROVIDER', 'openai') not in ('openai', 'xai') %}hidden style="display:none"{% endif %}>
+                            <span data-api-provider="openai xai openrouter" {% if config.get('REALTIME_AI_PROVIDER', 'openai') not in ('openai', 'xai', 'openrouter') %}hidden style="display:none"{% endif %}>
                                 Interruption sensitivity controls how much speech is needed before {{ device_name|default('Billy') }} stops talking.
                             </span>
                             <span data-api-provider="gpt-live" {% if config.get('REALTIME_AI_PROVIDER') != 'gpt-live' %}hidden style="display:none"{% endif %}>
@@ -700,12 +777,12 @@
                     </div>
                 </div>
 
-                <div class="api-toggle-setting api-provider-only" data-api-provider="openai xai gpt-live"
+                <div class="api-toggle-setting api-provider-only" data-api-provider="openai xai openrouter gpt-live"
                      {% if config.get('REALTIME_AI_PROVIDER') == 'home-assistant' %}hidden style="display:none"{% endif %}>
                     <label for="MOOD_INSTRUCTIONS_ENABLED" id="mood-setting-label"
                            class="flex justify-between items-center text-sm text-zinc-300 relative">
                         <span id="mood-live-label" data-api-provider="gpt-live" {% if config.get('REALTIME_AI_PROVIDER') != 'gpt-live' %}hidden style="display:none"{% endif %}>Mood at conversation start</span>
-                        <span id="mood-realtime-label" data-api-provider="openai xai" {% if config.get('REALTIME_AI_PROVIDER', 'openai') not in ('openai', 'xai') %}hidden style="display:none"{% endif %}>Mood in responses</span>
+                        <span id="mood-realtime-label" data-api-provider="openai xai openrouter" {% if config.get('REALTIME_AI_PROVIDER', 'openai') not in ('openai', 'xai', 'openrouter') %}hidden style="display:none"{% endif %}>Mood in responses</span>
                         <span class="material-icons align-middle hover:text-cyan-400 cursor-pointer ml-1"
                               onclick="toggleTooltip(this)">help_outline</span>
                     </label>
@@ -717,7 +794,7 @@
                                 Mood is not automatically analysed after each speaking turn.
                                 Turn this off to leave mood out of the starting instructions.
                             </span>
-                            <span data-api-provider="openai xai" {% if config.get('REALTIME_AI_PROVIDER', 'openai') not in ('openai', 'xai') %}hidden style="display:none"{% endif %}>
+                            <span data-api-provider="openai xai openrouter" {% if config.get('REALTIME_AI_PROVIDER', 'openai') not in ('openai', 'xai', 'openrouter') %}hidden style="display:none"{% endif %}>
                                 Mood updates during the conversation can change the tone and use extra tokens.
                                 Turning this off keeps mood tracking active without adding it to the instructions.
                             </span>
@@ -759,8 +836,8 @@
                     </div>
                 </div>
 
-                <div class="api-provider-only" data-api-provider="openai xai gpt-live"
-                     {% if config.get('REALTIME_AI_PROVIDER', 'openai') not in ('openai', 'xai', 'gpt-live') %}hidden style="display:none"{% endif %}>
+                <div class="api-provider-only" data-api-provider="openai xai openrouter gpt-live"
+                     {% if config.get('REALTIME_AI_PROVIDER', 'openai') not in ('openai', 'xai', 'openrouter', 'gpt-live') %}hidden style="display:none"{% endif %}>
                     <label for="TURN_EAGERNESS-bar"
                            class="flex justify-between items-center text-sm text-zinc-300 relative">
                         Turn Detection Eagerness
@@ -1339,8 +1416,8 @@
                     </div>
                 </div>
 
-                <div class="flex-1/3 flex flex-col api-provider-only" data-api-provider="openai xai"
-                     {% if config.get('REALTIME_AI_PROVIDER', 'openai') not in ('openai', 'xai') %}hidden style="display:none"{% endif %}>
+                <div class="flex-1/3 flex flex-col api-provider-only" data-api-provider="openai xai openrouter"
+                     {% if config.get('REALTIME_AI_PROVIDER', 'openai') not in ('openai', 'xai', 'openrouter') %}hidden style="display:none"{% endif %}>
                 <div class="flex flex-1 flex-col" data-hardware-feature="motors" {% if "motors" in device_hidden %}hidden{% endif %}>
                     <label for="MIC_TIMEOUT_TAIL_FLAP"
                            class="flex justify-between items-center text-sm text-zinc-300">

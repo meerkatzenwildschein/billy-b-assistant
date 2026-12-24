@@ -35,7 +35,7 @@ const SettingsForm = (() => {
                 return 'false';
             }
         }
-        if (['OPENAI_MODEL', 'OPENAI_LIVE_MODEL', 'OPENAI_LIVE_BACKEND_MODEL', 'XAI_MODEL'].includes(id)) {
+        if (['OPENAI_MODEL', 'OPENAI_LIVE_MODEL', 'OPENAI_LIVE_BACKEND_MODEL', 'XAI_MODEL', 'OPENROUTER_MODEL'].includes(id)) {
             return normalizeModelValue(value);
         }
         if (id === 'AEC_BARGE_IN_SNR_DB') {
@@ -314,6 +314,7 @@ const SettingsForm = (() => {
             { id: 'OPENAI_LIVE_MODEL', key: 'OPENAI_LIVE_MODEL' },
             { id: 'OPENAI_LIVE_BACKEND_MODEL', key: 'OPENAI_LIVE_BACKEND_MODEL' },
             { id: 'XAI_MODEL', key: 'XAI_MODEL' },
+            { id: 'OPENROUTER_MODEL', key: 'OPENROUTER_MODEL' },
             { id: 'VOICE', key: 'VOICE' },
             { id: 'RUN_MODE', key: 'RUN_MODE' },
             { id: 'TURN_EAGERNESS', key: 'TURN_EAGERNESS' },
@@ -353,6 +354,7 @@ const SettingsForm = (() => {
                     || id === 'OPENAI_LIVE_MODEL'
                     || id === 'OPENAI_LIVE_BACKEND_MODEL'
                     || id === 'XAI_MODEL'
+                    || id === 'OPENROUTER_MODEL'
                     || id === 'WEB_SEARCH_ENABLED'
                     || id === 'WAKE_WORD_BACKEND'
                     || id === 'REALTIME_AI_PROVIDER'
@@ -432,7 +434,7 @@ const SettingsForm = (() => {
     const saveDropdownSelections = () => {
         // Save dropdown selections to localStorage when they change
         const dropdowns = [
-            'REALTIME_AI_PROVIDER', 'OPENAI_MODEL', 'OPENAI_LIVE_MODEL', 'OPENAI_LIVE_BACKEND_MODEL', 'XAI_MODEL', 'VOICE', 'RUN_MODE', 'TURN_EAGERNESS',
+            'REALTIME_AI_PROVIDER', 'OPENAI_MODEL', 'OPENAI_LIVE_MODEL', 'OPENAI_LIVE_BACKEND_MODEL', 'XAI_MODEL', 'OPENROUTER_MODEL', 'VOICE', 'RUN_MODE', 'TURN_EAGERNESS',
             'BILLY_MODEL', 'CAMERA_HARDWARE', 'BILLY_PINS_SELECT', 'HA_LANG',
             'WAKE_WORD_ENABLED', 'WAKE_WORD_BACKEND', 'WIFI_COUNTRY', 'AEC_ENABLED',
             'AEC_BARGE_IN_SNR_DB', 'MIC_TIMEOUT_TAIL_FLAP', 'MOOD_INSTRUCTIONS_ENABLED',
@@ -1158,7 +1160,7 @@ const SettingsForm = (() => {
         populateUpdateChannel(config);
         // Update dropdowns with new configuration values
         const dropdowns = [
-            'REALTIME_AI_PROVIDER', 'OPENAI_MODEL', 'OPENAI_LIVE_MODEL', 'OPENAI_LIVE_BACKEND_MODEL', 'XAI_MODEL', 'VOICE', 'RUN_MODE', 'TURN_EAGERNESS',
+            'REALTIME_AI_PROVIDER', 'OPENAI_MODEL', 'OPENAI_LIVE_MODEL', 'OPENAI_LIVE_BACKEND_MODEL', 'XAI_MODEL', 'OPENROUTER_MODEL', 'VOICE', 'RUN_MODE', 'TURN_EAGERNESS',
             'BILLY_MODEL', 'BILLY_PINS_SELECT', 'HA_LANG',
             'WAKE_WORD_ENABLED', 'WAKE_WORD_BACKEND', 'AEC_ENABLED', 'WEB_SEARCH_ENABLED',
             'AEC_BARGE_IN_SNR_DB', 'MIC_TIMEOUT_TAIL_FLAP', 'MOOD_INSTRUCTIONS_ENABLED', 'BLUETOOTH_RINGTONE',

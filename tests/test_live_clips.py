@@ -242,10 +242,17 @@ def test_invalid_voice_does_not_silently_use_marin(clips):
     clips.provider._connect_websocket.assert_not_called()
 
 
-@pytest.mark.parametrize('name', ['openai', 'xai'])
+@pytest.mark.parametrize('name', ['openai', 'xai', 'openrouter'])
 def test_other_providers_keep_literal_wakeup_rendering(isolated, name):
     module = importlib.import_module(f'isolated_core.providers.{name}_provider')
-    cls = module.OpenAIProvider if name == 'openai' else module.XAIProvider
+    cls = getattr(
+        module,
+        {
+            'openai': 'OpenAIProvider',
+            'xai': 'XAIProvider',
+            'openrouter': 'OpenRouterProvider',
+        }[name],
+    )
     provider = cls('test-key')
     provider.generate_audio_clip = AsyncMock(return_value=b'pcm')
     assert (
@@ -445,7 +452,9 @@ def test_failed_live_say_never_plays_partial_audio_or_changes_voice(
     assert ws.closed
 
 
-@pytest.mark.parametrize('name,voice', [('openai', 'ballad'), ('xai', 'Ara')])
+@pytest.mark.parametrize(
+    'name,voice', [('openai', 'ballad'), ('xai', 'Ara'), ('openrouter', 'ballad')]
+)
 def test_say_keeps_configured_non_live_provider(clips, say_runtime, name, voice):
     clips.isolated.config.REALTIME_AI_PROVIDER = name
     provider = SimpleNamespace(generate_audio_clip=AsyncMock(return_value=b'pcm'))

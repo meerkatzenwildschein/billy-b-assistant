@@ -657,7 +657,7 @@ class FunctionHandler:
             logger.verbose(f"describe_scene:args {args}", "📷")
 
         provider_name = self.session.realtime_ai_provider.get_provider_name()
-        if provider_name not in {"openai", "gpt-live"}:
+        if provider_name not in {"openai", "openrouter", "gpt-live"}:
             result = {
                 "ok": False,
                 "summary": "Camera vision unavailable for this provider.",
@@ -677,7 +677,7 @@ class FunctionHandler:
             self.session.state._triggered_new_response = True
             await self.session._ws_send_json(
                 turn_directive_response(
-                    "Camera vision is only available with OpenAI Realtime or GPT-Live in this "
+                    "Camera vision is only available with OpenAI Realtime, OpenRouter or GPT-Live in this "
                     "build. Apologize briefly and ask the user to switch provider.",
                     allow_tools=True,
                 )

@@ -170,9 +170,26 @@ def _filter_vision_instruction_line(text: str) -> str:
 
 def is_conversation_state_enabled(model: str | None = None) -> bool:
     """Whether conversation_state tool/instructions should be enabled."""
-    m = (model or os.getenv("OPENAI_MODEL", OPENAI_MODEL) or "").strip()
-    return m in CONVERSATION_STATE_ENABLED_MODELS or any(
-        m.startswith(f"{enabled}-") for enabled in CONVERSATION_STATE_ENABLED_MODELS
+    if model is None:
+        provider = (
+            os.getenv("REALTIME_AI_PROVIDER", REALTIME_AI_PROVIDER or "openai") or ""
+        ).strip().lower()
+        if provider == "openrouter":
+            m = (os.getenv("OPENROUTER_MODEL", OPENROUTER_MODEL) or "").strip()
+        else:
+            m = (os.getenv("OPENAI_MODEL", OPENAI_MODEL) or "").strip()
+    else:
+        m = str(model).strip()
+    # OpenRouter model IDs carry a vendor prefix (for example
+    # "openai/gpt-realtime-2.1-mini"); compare the bare model name too.
+    candidates = (m, m.rsplit("/", 1)[-1])
+    return any(
+        candidate in CONVERSATION_STATE_ENABLED_MODELS
+        or any(
+            candidate.startswith(f"{enabled}-")
+            for enabled in CONVERSATION_STATE_ENABLED_MODELS
+        )
+        for candidate in candidates
     )
 
 
@@ -189,6 +206,13 @@ def get_tool_instructions(model: str | None = None) -> str:
 # === XAI Config ===
 XAI_API_KEY = os.getenv("XAI_API_KEY", "")
 XAI_MODEL = os.getenv("XAI_MODEL", "grok-voice-latest").strip()
+
+# === OpenRouter Config ===
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
+OPENROUTER_MODEL = (
+    os.getenv("OPENROUTER_MODEL", "openai/gpt-realtime-2.1-mini").strip()
+    or "openai/gpt-realtime-2.1-mini"
+)
 
 # === Provider Config ===
 REALTIME_AI_PROVIDER = os.getenv("REALTIME_AI_PROVIDER", "openai").strip().lower()

@@ -13,7 +13,7 @@ from conftest import definitions
 from test_realtime_audio import handler  # noqa: F401
 
 
-@pytest.mark.parametrize('provider', ['openai', 'xai'])
+@pytest.mark.parametrize('provider', ['openai', 'xai', 'openrouter'])
 @pytest.mark.parametrize('generating', [True, False])
 def test_button_snapshots_before_stop_and_rejects_late_audio(provider, generating):
     audio = Mock()
@@ -70,7 +70,7 @@ def test_button_snapshots_before_stop_and_rejects_late_audio(provider, generatin
         truncates = [p for p in payloads if p['type'] == 'conversation.item.truncate']
         assert truncates == (
             [dict(type='conversation.item.truncate', **point)]
-            if provider == 'openai'
+            if provider in {'openai', 'openrouter'}
             else []
         )
         s._cancelled_response_ids.clear()  # response.done can release its short-lived state

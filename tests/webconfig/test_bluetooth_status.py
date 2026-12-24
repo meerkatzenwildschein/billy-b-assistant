@@ -349,7 +349,7 @@ def test_slow_journal_is_shared_and_does_not_block_other_sources(stream, monkeyp
     assert sampler.get()['logs'] == 'pipewire log'
 
 
-@pytest.mark.parametrize('provider', ['gpt-live', 'openai', 'xai'])
+@pytest.mark.parametrize('provider', ['gpt-live', 'openai', 'xai', 'openrouter'])
 def test_captions_endpoint_only_reads_live_and_only_sends_changes(
     stream, monkeypatch, provider
 ):

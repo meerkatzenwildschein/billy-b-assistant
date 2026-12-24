@@ -29,6 +29,8 @@ def _register_providers() -> None:
         OPENAI_LIVE_BACKEND_MODEL,
         OPENAI_LIVE_MODEL,
         OPENAI_MODEL,
+        OPENROUTER_API_KEY,
+        OPENROUTER_MODEL,
         REALTIME_AI_PROVIDER,
         XAI_API_KEY,
         XAI_MODEL,
@@ -39,6 +41,7 @@ def _register_providers() -> None:
     from ..wakeword.provider import wakeword_provider_registry
     from .live_provider import LiveProvider
     from .openai_provider import OpenAIProvider
+    from .openrouter_provider import OpenRouterProvider
     from .realtime import voice_provider_registry
     from .xai_provider import XAIProvider
 
@@ -46,6 +49,7 @@ def _register_providers() -> None:
 
     logger.verbose(f"OPENAI_API_KEY set: {bool(OPENAI_API_KEY)}")
     logger.verbose(f"XAI_API_KEY set: {bool(XAI_API_KEY)}")
+    logger.verbose(f"OPENROUTER_API_KEY set: {bool(OPENROUTER_API_KEY)}")
     logger.verbose(f"REALTIME_AI_PROVIDER: {REALTIME_AI_PROVIDER}")
 
     if OPENAI_API_KEY:
@@ -62,6 +66,12 @@ def _register_providers() -> None:
     if XAI_API_KEY:
         xai_provider = XAIProvider(api_key=XAI_API_KEY, model=XAI_MODEL)
         voice_provider_registry.register_provider(xai_provider)
+
+    if OPENROUTER_API_KEY:
+        openrouter_provider = OpenRouterProvider(
+            api_key=OPENROUTER_API_KEY, model=OPENROUTER_MODEL
+        )
+        voice_provider_registry.register_provider(openrouter_provider)
 
     available_providers = set(voice_provider_registry.get_available_providers())
 
@@ -90,6 +100,7 @@ def _register_providers() -> None:
         )
         openai_from_env = os.getenv("OPENAI_API_KEY", "")
         xai_from_env = os.getenv("XAI_API_KEY", "")
+        openrouter_from_env = os.getenv("OPENROUTER_API_KEY", "")
 
         error_msg = (
             "At least one provider API key must be set!\n"
@@ -97,7 +108,8 @@ def _register_providers() -> None:
             f"  {env_exists_info}\n"
             f"  OPENAI_API_KEY from os.getenv: {'set' if openai_from_env else 'not set'}\n"
             f"  XAI_API_KEY from os.getenv: {'set' if xai_from_env else 'not set'}\n"
-            f"  Please check your .env file and ensure it contains OPENAI_API_KEY or XAI_API_KEY"
+            f"  OPENROUTER_API_KEY from os.getenv: {'set' if openrouter_from_env else 'not set'}\n"
+            f"  Please check your .env file and ensure it contains OPENAI_API_KEY, XAI_API_KEY or OPENROUTER_API_KEY"
         )
         # Never hard-fail on missing API keys; log a warning so services still start.
         logger.warning(error_msg)

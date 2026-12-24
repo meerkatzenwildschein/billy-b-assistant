@@ -42,14 +42,14 @@ def render(config, category='voice', template='components/settings-form.html'):
         return render_template(template, config=config, settings_category=category)
 
 
-@pytest.mark.parametrize('provider', ['openai', 'xai', 'gpt-live', 'home-assistant'])
+@pytest.mark.parametrize('provider', ['openai', 'xai', 'openrouter', 'gpt-live', 'home-assistant'])
 def test_only_applicable_conversation_controls_are_shown(provider):
     controls = Controls(render({'REALTIME_AI_PROVIDER': provider}))
     for name in [
         'FOLLOW_UP_RETRY_LIMIT',
         'AEC_BARGE_IN_SNR_DB',
     ]:
-        assert controls.available(name) == (provider in {'openai', 'xai'})
+        assert controls.available(name) == (provider in {'openai', 'xai', 'openrouter'})
         assert 'disabled' not in controls.controls[name][0]
     # GPT-Live 1.2 takes it as its speech eagerness.
     assert controls.available('TURN_EAGERNESS') == (provider != 'home-assistant')
@@ -61,8 +61,10 @@ def test_only_applicable_conversation_controls_are_shown(provider):
         assert controls.available(name) == (provider == 'gpt-live')
     assert controls.available('OPENAI_MODEL') == (provider == 'openai')
     assert controls.available('XAI_MODEL') == (provider == 'xai')
+    assert controls.available('OPENROUTER_MODEL') == (provider == 'openrouter')
     assert controls.available('OPENAI_API_KEY') == (provider in {'openai', 'gpt-live'})
     assert controls.available('XAI_API_KEY') == (provider == 'xai')
+    assert controls.available('OPENROUTER_API_KEY') == (provider == 'openrouter')
     assert controls.available('WEB_SEARCH_ENABLED') == (provider == 'openai')
     # Voice interruption needs echo cancellation under every AI provider;
     # Home Assistant answers half-duplex and injects no mood.
@@ -81,11 +83,11 @@ def test_only_applicable_conversation_controls_are_shown(provider):
         provider != 'gpt-live'
     )
     assert ('hidden' in controls.controls['mood-realtime-label'][0]) == (
-        provider not in {'openai', 'xai'}
+        provider not in {'openai', 'xai', 'openrouter'}
     )
 
 
-@pytest.mark.parametrize('provider', ['openai', 'xai', 'gpt-live', 'home-assistant'])
+@pytest.mark.parametrize('provider', ['openai', 'xai', 'openrouter', 'gpt-live', 'home-assistant'])
 def test_audio_settings_hide_only_what_live_never_uses(provider):
     controls = Controls(render({'REALTIME_AI_PROVIDER': provider}, 'audio'))
     # Live reads these itself: idle timeout and speech threshold.
@@ -93,7 +95,7 @@ def test_audio_settings_hide_only_what_live_never_uses(provider):
         assert controls.available(name)
     # Live replaces the Realtime timeout loop that flaps the tail.
     assert controls.available('MIC_TIMEOUT_TAIL_FLAP') == (
-        provider in {'openai', 'xai'}
+        provider in {'openai', 'xai', 'openrouter'}
     )
     assert 'disabled' not in controls.controls['MIC_TIMEOUT_TAIL_FLAP'][0]
 
@@ -164,7 +166,7 @@ def test_live_mood_control_still_saves_its_value(enabled):
     )
 
 
-@pytest.mark.parametrize('provider', ['openai', 'xai', 'gpt-live', 'home-assistant'])
+@pytest.mark.parametrize('provider', ['openai', 'xai', 'openrouter', 'gpt-live', 'home-assistant'])
 def test_live_conversation_style_is_only_shown_for_gpt_live(provider):
     controls = Controls(render({'REALTIME_AI_PROVIDER': provider}))
     for name in ['LIVE_BACKCHANNELS', 'LIVE_IGNORE_BACKGROUND']:
@@ -197,14 +199,14 @@ class VoiceDocs(HTMLParser):
             self.links[attrs['data-voice-docs']] = attrs
 
 
-@pytest.mark.parametrize('provider', ['openai', 'xai', 'gpt-live', 'home-assistant'])
+@pytest.mark.parametrize('provider', ['openai', 'xai', 'openrouter', 'gpt-live', 'home-assistant'])
 def test_voice_help_links_to_the_selected_providers_docs(provider):
     html = render(
         {'REALTIME_AI_PROVIDER': provider, 'VOICE_OPTIONS': ['marin']},
         template='components/persona-form.html',
     )
     links = VoiceDocs(html).links
-    assert set(links) == {'openai', 'xai', 'gpt-live', 'home-assistant'}
+    assert set(links) == {'openai', 'xai', 'openrouter', 'gpt-live', 'home-assistant'}
     assert [name for name, attrs in links.items() if 'hidden' not in attrs] == [
         provider
     ]
@@ -215,12 +217,13 @@ def test_voice_help_links_to_the_selected_providers_docs(provider):
         assert attrs['href'].startswith((
             'https://developers.openai.com/',
             'https://docs.x.ai/',
+            'https://openrouter.ai/',
         ))
         assert attrs['target'] == '_blank'
         assert 'noopener' in attrs['rel']
 
 
-@pytest.mark.parametrize('provider', ['openai', 'xai', 'gpt-live', 'home-assistant'])
+@pytest.mark.parametrize('provider', ['openai', 'xai', 'openrouter', 'gpt-live', 'home-assistant'])
 def test_settings_form_divs_are_balanced(provider):
     # A stray </div> closes the settings panel early and moves the save bar
     # into the navigation column.
@@ -315,7 +318,7 @@ def test_custom_voice_route_rejects_forms_full_lists_and_reports_errors(monkeypa
     full.assert_not_called()
 
 
-@pytest.mark.parametrize('provider', ['openai', 'xai', 'gpt-live'])
+@pytest.mark.parametrize('provider', ['openai', 'xai', 'openrouter', 'gpt-live'])
 def test_voice_panel_groups_its_settings_in_section_cards(provider):
     # Like Device and Software: one card per group, the panel title in the first.
     controls = Controls(render({'REALTIME_AI_PROVIDER': provider}))
@@ -374,7 +377,7 @@ class ProviderBlocks(HTMLParser):
 
 
 @pytest.mark.parametrize('category', ['voice', 'audio'])
-@pytest.mark.parametrize('provider', ['openai', 'xai', 'gpt-live', 'home-assistant'])
+@pytest.mark.parametrize('provider', ['openai', 'xai', 'openrouter', 'gpt-live', 'home-assistant'])
 def test_server_rendering_matches_provider_script(provider, category):
     # settings-form.js shows exactly the blocks whose data-api-provider lists
     # the provider; the first render must agree so nothing flashes or hides.

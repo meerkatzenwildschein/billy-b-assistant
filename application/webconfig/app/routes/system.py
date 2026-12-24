@@ -57,7 +57,9 @@ ENV_PATH = str(Path(PROJECT_ROOT) / ".env")
 CONFIG_KEYS = [
     "OPENAI_API_KEY",
     "XAI_API_KEY",
+    "OPENROUTER_API_KEY",
     "OPENAI_MODEL",
+    "OPENROUTER_MODEL",
     "OPENAI_LIVE_MODEL",
     "OPENAI_LIVE_BACKEND_MODEL",
     "LIVE_REASONING_EFFORT",
@@ -1065,6 +1067,10 @@ def _voice_options(provider_name: str) -> list[str]:
             from core.providers.xai_provider import XAI_BUILT_IN_VOICES
 
             voices = list(XAI_BUILT_IN_VOICES)
+        elif provider_name == "openrouter":
+            from core.providers.openrouter_provider import OpenRouterProvider
+
+            voices = OpenRouterProvider(api_key="").get_supported_voices()
         elif provider_name == "gpt-live":
             from core.providers.live_provider import LIVE_VOICES
 

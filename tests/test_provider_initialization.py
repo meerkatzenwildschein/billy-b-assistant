@@ -34,6 +34,8 @@ def providers(monkeypatch, tmp_path):
         OPENAI_LIVE_BACKEND_MODEL='configured-live-backend',
         XAI_API_KEY='test-xai',
         XAI_MODEL='configured-xai-model',
+        OPENROUTER_API_KEY='',
+        OPENROUTER_MODEL='configured-openrouter-model',
         REALTIME_AI_PROVIDER='xai',
         BILLY_DEVICE='fish',
     )
@@ -125,6 +127,36 @@ def test_registration_preserves_provider_selection_and_wakewords(
     )
 
 
+def test_openrouter_provider_is_registered_and_uses_realtime_endpoint(providers):
+    providers.config.OPENAI_API_KEY = ''
+    providers.config.XAI_API_KEY = ''
+    providers.config.OPENROUTER_API_KEY = 'test-openrouter'
+    providers.config.REALTIME_AI_PROVIDER = 'openrouter'
+    providers.module.initialize_providers()
+    assert providers.voice.get_available_providers() == ['openrouter']
+    provider = providers.voice.get_provider()
+    assert provider.get_provider_name() == 'openrouter'
+    assert provider.api_key == 'test-openrouter'
+    # Bare OpenAI model names are vendor-prefixed for OpenRouter.
+    assert provider.model == 'openai/configured-openrouter-model'
+    assert (
+        provider._get_websocket_uri()
+        == 'wss://openrouter.ai/api/alpha/realtime'
+        '?model=openai/configured-openrouter-model'
+    )
+    session = provider._get_initial_session_config(
+        'Be brief.',
+        [{'type': 'function', 'name': 'demo', 'parameters': {'type': 'object'}}],
+        voice='ballad',
+        text_only_mode=False,
+    )
+    assert session['type'] == 'session.update'
+    assert session['session']['type'] == 'realtime'
+    assert session['session']['audio']['output']['voice'] == 'ballad'
+    assert 'speed' not in session['session']['audio']['output']
+    assert session['session']['tools'][0]['name'] == 'demo'
+
+
 @pytest.mark.parametrize('openai', [True, False])
 def test_home_assistant_provider_needs_no_key(providers, openai):
     providers.config.OPENAI_API_KEY = 'test-openai' if openai else ''
@@ -168,6 +200,7 @@ def test_core_initializes_before_profile_audio_bluetooth_and_realtime_loop(
     expose_core(providers, monkeypatch)
     if not with_keys:
         providers.config.OPENAI_API_KEY = providers.config.XAI_API_KEY = ''
+        providers.config.OPENROUTER_API_KEY = ''
     events = []
 
     def started(name):
