@@ -20,6 +20,23 @@ from ..mic import MicManager
 from ..mic_uplink import MicUplink
 
 
+# Extra time after a timeout tail flap during which microphone input is ignored.
+# The tail motor at 100% is loud enough to exceed the speech threshold in the
+# USB microphone; covering only the flap left the next buffered chunk to be
+# mistaken for speech, pausing the timeout and restarting the flap forever.
+TAIL_FLAP_MIC_GUARD_EXTRA_SECONDS = 0.6
+
+
+def tail_flap_mic_guard_seconds(tail_duration) -> float:
+    """How long to ignore microphone input after a timeout tail flap starts."""
+    try:
+        duration = float(tail_duration)
+    except (TypeError, ValueError):
+        duration = 0.2
+    duration = max(0.05, min(duration, 1.0))
+    return duration + TAIL_FLAP_MIC_GUARD_EXTRA_SECONDS
+
+
 # AEC3 needs a few frames of Billy's own audio before it cancels it, and the
 # similarity reference is only meaningful once that audio has actually reached
 # the microphone. Confirmations inside this window are echo onset, not speech.
@@ -956,9 +973,11 @@ class MicManagerWrapper:
 
                 if MIC_TIMEOUT_TAIL_FLAP and now - last_tail_move > 1.0:
                     motion = mood_manager.get_motion_profile()
-                    move_tail_async(duration=motion.get("tail_duration", 0.2))
+                    tail_duration = motion.get("tail_duration", 0.2)
+                    move_tail_async(duration=tail_duration)
                     self._timeout_motor_guard_until = max(
-                        self._timeout_motor_guard_until, now + 0.35
+                        self._timeout_motor_guard_until,
+                        now + tail_flap_mic_guard_seconds(tail_duration),
                     )
                     last_tail_move = now
 

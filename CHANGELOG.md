@@ -9,6 +9,7 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 
 - **Tail Movement on 2-Motor Billy**: The tail now runs at 100% PWM instead of 80%. On a 2-motor Modern Billy, 80% software PWM at 10 kHz only produced a twitch on the tail motor, while 100% drove it like a steady HIGH signal (verified on billy.local with GPIO27 -> L298N IN2). Head, mouth and all tail callers keep their existing timing.
+- **Timeout Tail Flap Loop**: The timeout countdown's tail flap is now followed by a longer microphone guard (flap duration + 0.6 s). With the 100% tail motor, the flap noise exceeded the speech threshold after the old 0.35 s guard, paused the timeout, and triggered another flap forever. Sessions now reach the configured idle timeout even while the timeout tail flaps.
 
 ### Added
 
