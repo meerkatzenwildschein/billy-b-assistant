@@ -6,6 +6,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Tail Movement on 2-Motor Billy**: The tail now runs at 100% PWM instead of 80%. On a 2-motor Modern Billy, 80% software PWM at 10 kHz only produced a twitch on the tail motor, while 100% drove it like a steady HIGH signal (verified on billy.local with GPIO27 -> L298N IN2). Head, mouth and all tail callers keep their existing timing.
+
 ### Added
 
 - **OpenRouter Realtime Provider**: **OpenRouter** can now be selected as a voice provider alongside OpenAI Realtime, GPT-Live and xAI. It uses OpenRouter's OpenAI Realtime-compatible WebSocket endpoint with `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` (default `openai/gpt-realtime-2.1-mini`; `openai/gpt-realtime-2.1` is also offered). The Web UI includes the provider option, API key field and model selector; voices, tools, barge-in and wake-up clips follow the OpenAI Realtime path. OpenRouter's Realtime API is currently in alpha and requires a key with Realtime access in the Global data region.

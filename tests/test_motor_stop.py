@@ -90,7 +90,7 @@ def test_tail_takeover_invalidates_head_hold_on_shared_bridge(motors):
     m.move_head('on')
     m.pending.pop()()
     assert (m.HEAD, 100) not in m.gpio_calls
-    assert (m.HEAD, 0) in m.gpio_calls and (m.TAIL, 80) in m.gpio_calls
+    assert (m.HEAD, 0) in m.gpio_calls and (m.TAIL, 100) in m.gpio_calls
     assert not m.head_out
 
 

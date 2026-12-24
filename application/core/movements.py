@@ -594,16 +594,19 @@ def move_tail(duration=0.2):
       - new    + classic(3): dedicated channel with mate tied to GND => mate = None
       - new    + modern(2):  shared bridge with HEAD => mate = HEAD
     """
+    # The tail mechanism needs full torque: on a 2-motor Billy, 80% software
+    # PWM only produced a twitch, while 100% moved the tail like a steady HIGH
+    # (tested on billy.local, GPIO27 -> L298N IN2).
     if BILLY_PINS == "legacy":
         if USE_THIRD_MOTOR and TAIL is not None and GND_3 is not None:
-            run_motor_async(TAIL, GND_3, speed_percent=80, duration=duration)
+            run_motor_async(TAIL, GND_3, speed_percent=100, duration=duration)
         else:
-            run_motor_async(TAIL, HEAD, speed_percent=80, duration=duration)
+            run_motor_async(TAIL, HEAD, speed_percent=100, duration=duration)
     else:
         if USE_THIRD_MOTOR:
-            run_motor_async(TAIL, None, speed_percent=80, duration=duration)
+            run_motor_async(TAIL, None, speed_percent=100, duration=duration)
         else:
-            run_motor_async(TAIL, HEAD, speed_percent=80, duration=duration)
+            run_motor_async(TAIL, HEAD, speed_percent=100, duration=duration)
 
 
 def move_tail_async(duration=0.3):
